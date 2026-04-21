@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BESS Project Data Sheet – Equora Energy</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --primary: #0f4c3a;
+    --primary-light: #1a7a5c;
+    --accent: #d4a947;
+    --bg: #f7f8f7;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #666;
+    --border: #e3e6e3;
+    --error: #c0392b;
+    --success: #27ae60;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: #fff;
+    padding: 40px 24px;
+    margin: -32px -24px 32px;
+    border-radius: 0 0 12px 12px;
+  }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 600;
+  }
+  header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 15px;
+  }
+  .progress-wrap {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    padding: 12px 0;
+    z-index: 10;
+    margin-bottom: 16px;
+  }
+  .progress-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+  .progress-text {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .meta-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  section.card summary {
+    padding: 16px 20px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 16px;
+    background: #fafbfa;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+  }
+  section.card summary::-webkit-details-marker { display: none; }
+  section.card summary:hover { background: #f0f3f0; }
+  .section-meta {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .section-body { padding: 8px 20px 20px; }
+  .field {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f1f0;
+  }
+  .field:last-child { border-bottom: none; }
+  .field-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .field-number {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 22px;
+    margin-right: 8px;
+    font-weight: 600;
+  }
+  .field-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 2px 0 8px;
+    white-space: pre-line;
+  }
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="email"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.1);
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  .inline-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .radio-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.15s;
+  }
+  .radio-pill input { display: none; }
+  .radio-pill:hover { border-color: var(--primary); }
+  .radio-pill.selected {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .actions {
+    position: sticky;
+    bottom: 0;
+    background: var(--card);
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    margin: 24px -24px -80px;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.04);
+  }
+  .btn {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-secondary {
+    background: #fff;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+  }
+  .btn-secondary:hover { background: #f0f3f0; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+  }
+  .btn-ghost:hover { color: var(--text); }
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--success);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 100;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  @media (max-width: 640px) {
+    .inline-group, .meta-row { grid-template-columns: 1fr; }
+    header h1 { font-size: 22px; }
+    .actions { justify-content: stretch; }
+    .btn { flex: 1; }
+  }
+  @media print {
+    header, .actions, .progress-wrap { display: none; }
+    section.card { page-break-inside: avoid; border: 1px solid #ccc; }
+    section.card[open] .section-body { display: block !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>BESS Project Data Sheet</h1>
+    <p>For Project Developers &middot; Equora Energy</p>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text"><span id="progressCount">0</span> of 40 fields completed</div>
+  </div>
+
+  <div class="meta-row">
+    <div>
+      <label class="field-label" for="meta-date">Date</label>
+      <input type="date" id="meta-date" data-field="date" />
+    </div>
+    <div>
+      <label class="field-label" for="meta-project">Project Name / Reference</label>
+      <input type="text" id="meta-project" data-field="projectName" placeholder="Internal reference" />
+    </div>
+  </div>
+
+  <form id="besForm"></form>
+
+  <div class="actions">
+    <button type="button" class="btn btn-ghost" onclick="clearForm()">Clear</button>
+    <button type="button" class="btn btn-ghost" onclick="window.print()">Print</button>
+    <button type="button" class="btn btn-secondary" onclick="exportPDF()">Download PDF</button>
+    <button type="button" class="btn btn-primary" onclick="exportExcel()">Download Excel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SECTIONS = [
+  {
+    title: "1. Developer / Intermediary and SPV Details",
+    fields: [
+      { n: 1, key: "developerName", label: "Developer or Intermediary Name", hint: "incl. contact person, role in the project", type: "textarea" },
+      { n: 2, key: "spvName", label: "Name of Project Company (SPV) and Ownership Structure", hint: "incl. shareholders and shareholdings in %", type: "textarea" },
+      { n: 3, key: "transactionStructure", label: "Planned Transaction Structure", type: "select", options: ["", "Asset Deal", "Share Deal", "Joint Venture", "Development Agreement"] },
+      { n: 4, key: "projectLocation", label: "Project Location", hint: "e.g. federal state, municipality, district", type: "text" }
+    ]
+  },
+  {
+    title: "2. Site & Land",
+    fields: [
+      { n: 5, key: "landStatus", label: "Status of Land Securing", type: "select", options: ["", "Ownership", "Lease Agreement", "Use Agreement", "Option Agreement", "Under Negotiation"] },
+      { n: 5.1, key: "landSize", label: "Size of Project Area", hint: "in ha or m²", type: "text" },
+      { n: 6, key: "leaseTerm", label: "Term of Lease / Use Agreement", hint: "years + start and end date", type: "text" },
+      { n: 7, key: "landRegister", label: "Current Land Register Extract", type: "radio", options: ["Yes", "No"] },
+      { n: 8, key: "cadastralMap", label: "Cadastral Map / Site Plan", type: "radio", options: ["Yes", "No"] },
+      { n: 9, key: "easements", label: "Easements", hint: "e.g. rights of way, utility easements – please describe", type: "textarea" },
+      { n: 10, key: "currentUse", label: "Current Use", hint: "e.g. agricultural, industrial", type: "text" }
+    ]
+  },
+  {
+    title: "3. Grid Connection & Infrastructure",
+    fields: [
+      { n: 11, key: "gridStatus", label: "Status of Grid Connection", type: "select", options: ["", "Requested", "Under Review", "Reserved", "Confirmed", "Grid Connection Agreement Signed"] },
+      { n: 11.1, key: "gridCapacity", label: "Available Capacity at Connection Point (MW)", type: "number" },
+      { n: 12, key: "dso", label: "Distribution System Operator (DSO)", hint: "name of responsible grid operator", type: "text" },
+      { n: 13, key: "gridRestrictions", label: "Known Grid Restrictions at Connection Point", hint: "e.g. feed-in limits, curtailment, redispatch requirements", type: "textarea" },
+      { n: 14, key: "connectionPoint", label: "Grid Connection Point (Voltage Level)", hint: "e.g. medium voltage, high voltage, substation – specify name and location", type: "textarea" },
+      { n: 15, key: "bkz", label: "Grid Connection Fee (BKZ)", hint: "estimated/confirmed, total in € and optionally €/MW; indicate if operator offer available", type: "textarea" }
+    ]
+  },
+  {
+    title: "4. Cable Route",
+    fields: [
+      { n: 16, key: "permissionAgreements", label: "Status of Permission Agreements with Landowners", type: "select", options: ["", "Not Started", "Under Negotiation", "Partially Secured", "Fully Secured"] },
+      { n: 17, key: "cableEasements", label: "Existing or Planned Easements (Utility Rights)", type: "select", options: ["", "Existing", "Planned", "Not Required"] },
+      { n: 17.1, key: "cableEasementsDesc", label: "Easements – Description and Status", type: "textarea" },
+      { n: 18, key: "routeDescription", label: "Route Description", hint: "detailed, incl. map material", type: "textarea" },
+      { n: 19, key: "routeLength", label: "Length of Cable Route (km)", type: "number" },
+      { n: 20, key: "technicalParams", label: "Technical Parameters", hint: "cable type, voltage level, installation type (underground / overhead)", type: "textarea" },
+      { n: 21, key: "crossings", label: "Crossings", hint: "e.g. roads, railways, water bodies – number and type", type: "textarea" }
+    ]
+  },
+  {
+    title: "5. Permits",
+    fields: [
+      { n: 22, key: "landUsePlanning", label: "Status of Urban Land-Use Planning", type: "select", options: ["", "Not Required", "In Preparation", "Adopted", "Legally Binding"] },
+      { n: 23, key: "buildingPermit", label: "Building Permit", type: "select", options: ["", "Not Applied For", "Applied For", "Under Review", "Approved"] },
+      { n: 24, key: "bimschg", label: "BImSchG Permit (Federal Immission Control Act)", type: "select", options: ["", "Not Required", "Applied For", "Under Review", "Approved"] },
+      { n: 25, key: "environmentalReports", label: "Environmental and Technical Assessments", hint: "e.g. EIA, species protection, noise report – status per report", type: "textarea" },
+      { n: 26, key: "permitRisks", label: "Known Permitting Risks", hint: "e.g. objections, environmental requirements, delays", type: "textarea" }
+    ]
+  },
+  {
+    title: "6. Development",
+    fields: [
+      { n: 27, key: "devPhase", label: "Project Development Phase", type: "select", options: ["", "Early Stage", "Advanced Development", "Ready-to-Build (RtB)"] },
+      { n: 28, key: "rtbDate", label: "Expected Ready-to-Build (RtB)", hint: "date or quarter", type: "text" },
+      { n: 29, key: "codDate", label: "Expected Commercial Operation Date (COD)", type: "text" }
+    ]
+  },
+  {
+    title: "7. Technical Specifications",
+    fields: [
+      { n: 30, key: "projectMW", label: "Installed Capacity (MW)", type: "number" },
+      { n: 30.1, key: "projectMWh", label: "Storage Capacity (MWh)", type: "number" },
+      { n: 31, key: "batteryType", label: "Battery Type / Cell Chemistry", type: "select", options: ["", "LFP", "NMC", "Other"] },
+      { n: 31.1, key: "batteryTypeOther", label: "If Other – please specify", type: "text" },
+      { n: 32, key: "systemType", label: "System Type", type: "select", options: ["", "Standalone BESS", "Hybrid PV+BESS", "Hybrid Wind+BESS", "Co-Location", "Other"] }
+    ]
+  },
+  {
+    title: "8. Commercial Aspects",
+    fields: [
+      { n: 33, key: "businessModel", label: "Business Model / Revenue Strategy", hint: "planned revenue sources, e.g. arbitrage, ancillary services (FCR/aFRR/mFRR), capacity market, PPA", type: "textarea" },
+      { n: 34, key: "regulatoryStatus", label: "Regulatory Status / Support Mechanism", hint: "EEG, capacity mechanisms, national programmes", type: "textarea" },
+      { n: 35, key: "epc", label: "EPC Contractor", hint: "planned or contractually bound", type: "textarea" },
+      { n: 36, key: "trader", label: "Planned Power Trader / Optimiser", hint: "status + partner name", type: "textarea" }
+    ]
+  },
+  {
+    title: "9. Known Risks & Additional Information",
+    fields: [
+      { n: 37, key: "techRisks", label: "Technical Risks", hint: "e.g. grid bottlenecks, connection point restrictions, construction challenges, difficult soil – describe with potential impacts", type: "textarea" },
+      { n: 38, key: "regRisks", label: "Regulatory Risks", hint: "e.g. permitting, delays, legislative changes", type: "textarea" },
+      { n: 39, key: "otherRisks", label: "Other Project-Specific Risks or Particularities", type: "textarea" }
+    ]
+  },
+  {
+    title: "10. Additional Information",
+    fields: [
+      { n: 40, key: "additional", label: "Additional Information", hint: "e.g. particularities, opportunities, strategic advantages of the project", type: "textarea" }
+    ]
+  }
+];
+
+const formState = {};
+
+function renderForm() {
+  const form = document.getElementById("besForm");
+  SECTIONS.forEach((section, idx) => {
+    const details = document.createElement("details");
+    details.className = "card";
+    details.open = idx < 3;
+    const summary = document.createElement("summary");
+    summary.innerHTML = `<span>${section.title}</span><span class="section-meta">${section.fields.length} fields</span>`;
+    details.appendChild(summary);
+    const body = document.createElement("div");
+    body.className = "section-body";
+    section.fields.forEach(f => body.appendChild(renderField(f)));
+    details.appendChild(body);
+    form.appendChild(details);
+  });
+}
+
+function renderField(f) {
+  const wrap = document.createElement("div");
+  wrap.className = "field";
+  const label = document.createElement("label");
+  label.className = "field-label";
+  label.innerHTML = `<span class="field-number">${f.n}</span>${f.label}`;
+  label.setAttribute("for", "f-" + f.key);
+  wrap.appendChild(label);
+  if (f.hint) {
+    const hint = document.createElement("div");
+    hint.className = "field-hint";
+    hint.textContent = f.hint;
+    wrap.appendChild(hint);
+  }
+  let input;
+  if (f.type === "textarea") {
+    input = document.createElement("textarea");
+  } else if (f.type === "select") {
+    input = document.createElement("select");
+    f.options.forEach(opt => {
+      const o = document.createElement("option");
+      o.value = opt;
+      o.textContent = opt || "— select —";
+      input.appendChild(o);
+    });
+  } else if (f.type === "radio") {
+    const group = document.createElement("div");
+    group.className = "radio-group";
+    f.options.forEach(opt => {
+      const pill = document.createElement("label");
+      pill.className = "radio-pill";
+      const r = document.createElement("input");
+      r.type = "radio";
+      r.name = f.key;
+      r.value = opt;
+      r.addEventListener("change", () => {
+        group.querySelectorAll(".radio-pill").forEach(p => p.classList.remove("selected"));
+        pill.classList.add("selected");
+        formState[f.key] = opt;
+        updateProgress();
+      });
+      pill.appendChild(r);
+      pill.appendChild(document.createTextNode(opt));
+      group.appendChild(pill);
+    });
+    wrap.appendChild(group);
+    return wrap;
+  } else {
+    input = document.createElement("input");
+    input.type = f.type;
+  }
+  input.id = "f-" + f.key;
+  input.dataset.field = f.key;
+  input.addEventListener("input", e => {
+    formState[f.key] = e.target.value;
+    updateProgress();
+  });
+  wrap.appendChild(input);
+  return wrap;
+}
+
+function updateProgress() {
+  const allFields = [];
+  SECTIONS.forEach(s => s.fields.forEach(f => allFields.push(f.key)));
+  const filled = allFields.filter(k => formState[k] && String(formState[k]).trim() !== "").length;
+  const pct = Math.round((filled / allFields.length) * 100);
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressCount").textContent = filled;
+}
+
+// wire up meta fields
+document.addEventListener("DOMContentLoaded", () => {
+  renderForm();
+  document.querySelectorAll("[data-field]").forEach(el => {
+    if (el.dataset.field === "date" || el.dataset.field === "projectName") {
+      el.addEventListener("input", e => {
+        formState[e.target.dataset.field] = e.target.value;
+      });
+    }
+  });
+  // default date to today
+  document.getElementById("meta-date").value = new Date().toISOString().slice(0, 10);
+  formState.date = document.getElementById("meta-date").value;
+});
+
+function showToast(msg, color) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.background = color || "var(--success)";
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+function clearForm() {
+  if (!confirm("Clear all fields?")) return;
+  document.querySelectorAll("#besForm input, #besForm select, #besForm textarea").forEach(el => {
+    if (el.type === "radio") el.checked = false;
+    else el.value = "";
+  });
+  document.querySelectorAll(".radio-pill.selected").forEach(p => p.classList.remove("selected"));
+  Object.keys(formState).forEach(k => delete formState[k]);
+  document.getElementById("meta-date").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("meta-project").value = "";
+  formState.date = document.getElementById("meta-date").value;
+  updateProgress();
+  showToast("Cleared");
+}
+
+function collectRows() {
+  const rows = [
+    ["BESS Project Data Sheet"],
+    [],
+    ["Date", formState.date || ""],
+    ["Project Name / Reference", formState.projectName || ""],
+    [],
+    ["#", "Topic", "Comments"]
+  ];
+  SECTIONS.forEach(s => {
+    rows.push([s.title, "", ""]);
+    s.fields.forEach(f => {
+      const val = formState[f.key] || "";
+      rows.push([f.n, f.label + (f.hint ? " (" + f.hint + ")" : ""), val]);
+    });
+  });
+  return rows;
+}
+
+function exportExcel() {
+  const rows = collectRows();
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws["!cols"] = [{ wch: 6 }, { wch: 55 }, { wch: 55 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "SPV Screening");
+  const name = (formState.projectName || "BESS-Project") + "_data-sheet.xlsx";
+  XLSX.writeFile(wb, name.replace(/\s+/g, "-"));
+  showToast("Excel downloaded");
+}
+
+function exportPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const margin = 40;
+  let y = margin;
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const maxW = pageW - margin * 2;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(18);
+  doc.text("BESS Project Data Sheet", margin, y);
+  y += 22;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.setTextColor(120);
+  doc.text("For Project Developers — Equora Energy", margin, y);
+  y += 20;
+  doc.setTextColor(0);
+  doc.setFontSize(11);
+  doc.text(`Date: ${formState.date || ""}`, margin, y);
+  doc.text(`Project: ${formState.projectName || ""}`, margin + 220, y);
+  y += 20;
+
+  SECTIONS.forEach(s => {
+    if (y > pageH - 80) { doc.addPage(); y = margin; }
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.setFillColor(15, 76, 58);
+    doc.setTextColor(255);
+    doc.rect(margin, y - 12, maxW, 20, "F");
+    doc.text(s.title, margin + 6, y + 2);
+    doc.setTextColor(0);
+    y += 18;
+
+    s.fields.forEach(f => {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      const labelLines = doc.splitTextToSize(`${f.n}. ${f.label}`, maxW);
+      if (y + labelLines.length * 12 > pageH - margin) { doc.addPage(); y = margin; }
+      doc.text(labelLines, margin, y);
+      y += labelLines.length * 12;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      const val = formState[f.key] || "—";
+      const valLines = doc.splitTextToSize(val, maxW - 12);
+      if (y + valLines.length * 12 > pageH - margin) { doc.addPage(); y = margin; }
+      doc.setTextColor(60);
+      doc.text(valLines, margin + 12, y);
+      doc.setTextColor(0);
+      y += valLines.length * 12 + 8;
+    });
+    y += 6;
+  });
+
+  const name = (formState.projectName || "BESS-Project") + "_data-sheet.pdf";
+  doc.save(name.replace(/\s+/g, "-"));
+  showToast("PDF downloaded");
+}
+</script>
+</body>
+</html>
